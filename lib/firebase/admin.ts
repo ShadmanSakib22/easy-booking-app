@@ -11,8 +11,7 @@ import 'server-only'
 // Source: https://firebase.google.com/docs/admin/setup
 // Credential pattern: benmvp.com/blog/initializing-firebase-admin-node-sdk-env-vars/
 
-import { getApps, initializeApp, type App } from 'firebase-admin/app'
-import { credential } from 'firebase-admin'
+import { getApps, initializeApp, cert, type App } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
 import { getAuth } from 'firebase-admin/auth'
 
@@ -24,7 +23,7 @@ function getAdminApp(): App {
   }
 
   return initializeApp({
-    credential: credential.cert({
+    credential: cert({
       projectId: process.env.FIREBASE_PROJECT_ID!,
       clientEmail: process.env.FIREBASE_CLIENT_EMAIL!,
       // FIREBASE_PRIVATE_KEY is stored with literal \n in env vars (Vercel, .env.local).
