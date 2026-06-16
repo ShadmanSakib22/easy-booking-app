@@ -23,6 +23,7 @@ export function Guard({
   const { user, loading, emailVerified } = useAuth()
   const router = useRouter()
   const pathname = usePathname()
+  const isOnboardingPath = pathname === '/onboarding/username'
   const [checkingUsername, setCheckingUsername] = useState(true)
   const [hasUsername, setHasUsername] = useState(false)
 
@@ -43,7 +44,10 @@ export function Guard({
     getDoc(doc(db, 'users', user.uid)).then((snap) => {
       if (cancelled) return
       const username = snap.data()?.username
-      if (!username) {
+      // The onboarding page itself is exempt from the redirect it would
+      // otherwise trigger — without this, a missing username creates an
+      // infinite self-redirect loop on /onboarding/username.
+      if (!username && !isOnboardingPath) {
         router.replace('/onboarding/username')
       } else {
         setHasUsername(true)
@@ -54,7 +58,7 @@ export function Guard({
     return () => {
       cancelled = true
     }
-  }, [loading, user, emailVerified, requireVerified, pathname, router])
+  }, [loading, user, emailVerified, requireVerified, pathname, router, isOnboardingPath])
 
   if (loading || checkingUsername || !user || !hasUsername) {
     return (
