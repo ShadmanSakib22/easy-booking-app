@@ -3,10 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "concurrently --kill-others-on-fail --names EMU,NEXT \"pnpm emulators\" \"pnpm dev:next\"",
+    "dev:next": "next dev",
+    "emulators": "JAVA_HOME=$HOME/.local/jdk/jdk-21.0.11 firebase emulators:start --project demo-easyappointment --import=.firebase-export --export-on-exit",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "seed": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 tsx scripts/seed-emulator.ts",
     "test:rules": "vitest run"
   },
   "dependencies": {
