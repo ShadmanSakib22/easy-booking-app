@@ -19,6 +19,9 @@ import {
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
   signOut,
+  updatePassword,
+  reauthenticateWithCredential,
+  EmailAuthProvider,
   type Auth,
 } from 'firebase/auth'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -68,5 +71,23 @@ describe('Firebase Auth emulator — sign-up, sign-in, password reset', () => {
     const email = uniqueEmail()
     await createUserWithEmailAndPassword(auth, email, 'password123')
     await expect(sendPasswordResetEmail(auth, email)).resolves.toBeUndefined()
+  })
+
+  it('AUTH-06: password change succeeds for a freshly authenticated session', async () => {
+    const email = uniqueEmail()
+    const { user } = await createUserWithEmailAndPassword(auth, email, 'password123')
+    // Freshly created/signed-in session — Firebase's "recent login" window is satisfied,
+    // so updatePassword should succeed without needing reauthenticateWithCredential.
+    await updatePassword(user, 'newPassword456')
+    await signOut(auth)
+    const { user: reSignedIn } = await signInWithEmailAndPassword(auth, email, 'newPassword456')
+    expect(reSignedIn.email).toBe(email)
+  })
+
+  it('AUTH-06: reauthenticateWithCredential succeeds with correct current password', async () => {
+    const email = uniqueEmail()
+    const { user } = await createUserWithEmailAndPassword(auth, email, 'password123')
+    const credential = EmailAuthProvider.credential(email, 'password123')
+    await expect(reauthenticateWithCredential(user, credential)).resolves.toBeDefined()
   })
 })
