@@ -1,3 +1,12 @@
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+
+# Pin zod to a single version across the dependency tree. shadcn's transitive
+# dependency on @modelcontextprotocol/sdk pulls zod@3.x, which installs a
+# second copy whose bundled zod/v4/core compat shim reports a different
+# `version.minor` than our actual zod@4.x. This duplicate confuses
+# @hookform/resolvers' zodResolver overload resolution (TS2769) because
+# TypeScript sees two structurally different z4.$ZodType definitions.
+overrides:
+  zod: ^4.4.3
